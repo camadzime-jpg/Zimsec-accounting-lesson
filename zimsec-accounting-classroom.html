@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZIMSEC Accounting Classroom</title>
+<style>
+:root{
+  color-scheme: light;
+  --head:#1B6B3A; --accent:#1B6B3A; --gold:#F2B705; --red:#C8281E;
+  --paper:#F3F6EE; --card:#FFFFFF; --ink:#14201A; --muted:#58695F; --line:#d3ddcf;
+  --rule:rgba(27,107,58,.10); --me:#d9f0c9; --them:#FFFFFF; --field:#FFFFFF;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --head:#134d29; --accent:#4cc27c;
+    --paper:#0e1913; --card:#16241c; --ink:#e8efe9; --muted:#9db3a5; --line:#27392e;
+    --rule:rgba(76,194,124,.08); --me:#1f4a2c; --them:#1b2b22; --field:#101c15;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);font-size:16px;line-height:1.4}
+.app{max-width:760px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--paper);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+header{background:var(--head);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+header h1{font-family:Georgia,"Times New Roman",serif;font-size:19px;margin:0;font-weight:700;letter-spacing:.2px}
+header small{display:block;font-size:12px;opacity:.8;font-family:system-ui,sans-serif;font-weight:400}
+.seg{display:flex;background:rgba(0,0,0,.25);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:#fff;padding:6px 12px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+.seg button.on{background:#fff;color:#134d29;font-weight:600}
+.stripe{height:4px;background:linear-gradient(90deg,var(--gold) 0 33%,var(--red) 33% 66%,#111 66%);flex:none}
+.groups{display:flex;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--card);flex:none;overflow-x:auto}
+.chip{border:1px solid var(--line);background:var(--field);color:var(--ink);padding:7px 14px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+@media (prefers-color-scheme: dark){.chip.on{color:#07140c}}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.scroll{flex:1;overflow:auto;padding:14px}
+.feed{flex:1;overflow:auto;padding:14px 14px 18px 40px;position:relative;
+  background-image:linear-gradient(90deg,transparent 30px,rgba(200,40,30,.28) 30px 32px,transparent 32px),repeating-linear-gradient(to bottom,transparent 0 31px,var(--rule) 31px 32px)}
+.clock{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;background:var(--card);border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);flex:none}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:8px 14px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+@media (prefers-color-scheme: dark){.btn.primary{color:#07140c}}
+.btn.small{padding:5px 10px;font-size:13px}
+.btn.danger{color:var(--red)}
+.msg{max-width:88%;margin:0 0 10px;padding:8px 10px;border-radius:12px;background:var(--them);box-shadow:0 1px 1px rgba(0,0,0,.12);position:relative}
+.msg.me{margin-left:auto;background:var(--me)}
+.msg .who{font-size:12px;color:var(--accent);font-weight:600;margin-bottom:2px}
+.msg .time{font-size:11px;color:var(--muted);text-align:right;margin-top:4px}
+.msg video{width:100%;max-height:300px;border-radius:8px;background:#000;display:block;margin-bottom:6px}
+.msg .ttl{font-weight:600}
+.sub{border-top:1px solid var(--line);padding:10px 0}
+.tag.late{background:rgba(200,40,30,.2);color:var(--ink)}
+.thumb{max-width:100%;max-height:220px;border-radius:8px;margin-top:6px;display:block}
+.pre{white-space:pre-wrap}
+textarea.sm{min-height:90px}
+.tag.free{background:var(--gold);color:#14201A;font-weight:700}
+.tag{display:inline-block;font-size:12px;background:rgba(242,183,5,.25);color:var(--ink);padding:2px 8px;border-radius:999px;margin-top:4px}
+.demo{background:#14201A;color:#cfe6d6;border-radius:8px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;margin-bottom:6px;font-size:14px}
+.demo small{opacity:.7;margin-top:4px}
+.locked{border:2px dashed var(--gold);border-radius:10px;padding:10px 12px;margin-bottom:6px;background:rgba(242,183,5,.08)}
+.count{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;color:var(--accent);margin-top:2px}
+.sys{text-align:center;font-size:12.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;width:fit-content;max-width:92%;margin:0 auto 12px}
+.sec-h{font-size:12.5px;color:var(--muted);margin:14px 0 8px;font-weight:600}
+.composer{flex:none;border-top:1px solid var(--line);background:var(--card);padding:8px 10px}
+.composer .row{display:flex;gap:8px;align-items:center}
+.composer input[type=text]{flex:1;min-width:0}
+.attach{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;padding:0 0 8px;color:var(--muted)}
+.attach span{color:var(--ink);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+input[type=text],input[type=time],select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+.attach input,.attach select{width:auto;padding:5px 8px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}
+label.f input{margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-family:Georgia,serif;font-size:17px}
+.person{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.person:first-of-type{border-top:0}
+.person .acts{display:flex;gap:6px}
+.muted{color:var(--muted);font-size:13px}
+.linkrow{display:flex;gap:8px;align-items:center}
+.linkrow code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px}
+nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--line);background:var(--card);flex:none}
+nav button{border:0;background:transparent;color:var(--muted);padding:12px 6px;font:inherit;font-size:14px;cursor:pointer;position:relative;border-top:3px solid transparent}
+nav button.on{color:var(--accent);font-weight:700;border-top-color:var(--gold)}
+.badge{background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:5px}
+canvas{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block;background:#1B6B3A}
+canvas.wa{max-width:300px;margin:0 auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+textarea{min-height:190px;resize:vertical;line-height:1.45}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%) translateY(20px);background:#14201A;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90%;text-align:center;z-index:10}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Accounting Classroom<small>ZIMSEC O Level &amp; A Level</small></h1>
+    <div class="seg" id="roleSeg">
+      <button data-act="role" data-v="tutor">Tutor</button>
+      <button data-act="role" data-v="student">Student</button>
+    </div>
+  </header>
+  <div class="stripe"></div>
+  <div class="groups" id="groups"></div>
+  <main id="view"></main>
+  <nav id="tabs"></nav>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY = 864e5;
+const uid = () => Math.random().toString(36).slice(2, 9);
+const p2 = n => String(n).padStart(2, '0');
+
+/* ---------- state (kept in memory only) ---------- */
+const t0 = Date.now();
+const S = {
+  role: 'tutor', tab: 'chat', group: 'a', skew: 0, stick: true,
+  groups: [{id:'a', name:'A Level Accounting'}, {id:'o', name:'O Level Accounting'}],
+  members: [
+    {id:'m1', gid:'a', name:'Tendai M.', approvedAt: t0 - DAY, paid:true},
+    {id:'m2', gid:'o', name:'Nyasha P.', approvedAt: t0 - DAY, paid:false}
+  ],
+  reqs: [
+    {id:'r1', gid:'a', name:'Rudo M.'}, {id:'r2', gid:'a', name:'Farai C.'},
+    {id:'r3', gid:'o', name:'Chipo N.'}, {id:'r4', gid:'o', name:'Tapiwa K.'}
+  ],
+  msgs: [
+    {id:'v1', gid:'a', type:'video', title:'Double-entry bookkeeping basics', url:null, day:0, time:'08:00', sentAt:t0 - 3*DAY},
+    {id:'v2', gid:'a', type:'video', title:'Preparing a trial balance', url:null, day:1, time:'08:00', sentAt:t0 - 3*DAY + 1000},
+    {id:'v3', gid:'a', type:'video', title:'Income statement walkthrough', url:null, day:3, time:'18:00', sentAt:t0 - 3*DAY + 2000},
+    {id:'v4', gid:'o', type:'video', title:'What is accounting?', url:null, day:0, time:'17:00', sentAt:t0 - 3*DAY},
+    {id:'v5', gid:'o', type:'video', title:'Books of original entry', url:null, day:2, time:'17:00', sentAt:t0 - 3*DAY + 1000},
+    {id:'t1', gid:'a', type:'text', text:'Welcome to the A Level group. Lessons unlock automatically on the schedule shown.', sentAt:t0 - 3*DAY - 5000},
+    {id:'t2', gid:'o', type:'text', text:'Welcome to the O Level group. Lessons unlock automatically on the schedule shown.', sentAt:t0 - 3*DAY - 5000}
+  ],
+  studentSel: {a:'m1', o:'m2'},
+  draft: {file:null, url:null, day:0, time:'18:00', text:''},
+  tests: [{id:'te1', gid:'a', title:'Week 1 test: Double entry', questions:'1. Define a ledger account (2 marks).\n2. Record in the ledger: bought stock $200 cash; sold goods $350 on credit (8 marks).\n3. Prepare a trial balance from your entries (10 marks).', fileName:'', fileUrl:null, due:t0 + 2*DAY, postedAt:t0 - DAY}],
+  subs: [{id:'s1', testId:'te1', memberId:'m1', text:'1. A ledger account records every transaction for one item.\n2. Dr Inventory 200, Cr Cash 200. Dr Receivables 350, Cr Sales 350.', fileName:'', fileUrl:null, at:t0 - 3600e3, score:'', total:20, feedback:'', sent:false}],
+  td: {title:'', q:'', due:'', file:null, url:null},
+  sd: {},
+  adKind: 'fb',
+  ad: {tutor:'Your Name', phone:'077X XXX XXX', fee:'US$10 per month', where:'Online, all of Zimbabwe', ecocash:'077X XXX XXX'}
+};
+const now = () => Date.now() + S.skew;
+const grp = () => S.groups.find(g => g.id === S.group);
+const fmt = ms => new Date(ms).toLocaleString('en-GB', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+const clockT = ms => new Date(ms).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+function cd(ms){
+  const s = Math.max(0, Math.floor(ms/1000));
+  const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60), x = s%60;
+  return d > 0 ? `in ${d}d ${h}h` : `in ${p2(h)}:${p2(m)}:${p2(x)}`;
+}
+function unlockAt(v, m){
+  const [hh, mm] = v.time.split(':').map(Number);
+  const d0 = new Date(m.approvedAt); d0.setHours(0,0,0,0);
+  return d0.getTime() + v.day*DAY + hh*3600e3 + mm*60e3;
+}
+const videosOf = gid => S.msgs.filter(m => m.gid === gid && m.type === 'video');
+const firstVid = gid => videosOf(gid).slice().sort((a,b) => a.day - b.day || a.time.localeCompare(b.time) || a.sentAt - b.sentAt)[0];
+const toLocalInput = ms => { const d = new Date(ms); return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+const selStudent = () => { const mem = S.members.filter(m => m.gid === S.group); return mem.find(m => m.id === S.studentSel[S.group]) || mem[0]; };
+function waLink(msg){ let n = String(S.ad.phone).replace(/\D/g, ''); if(n.startsWith('0')) n = '263' + n.slice(1); return n.length >= 11 ? `https://wa.me/${n}?text=${encodeURIComponent(msg)}` : '#'; }
+function fileBit(name, url){
+  if(!name) return '';
+  if(!url) return `<div class="muted">${esc(name)} (demo file)</div>`;
+  return /\.(png|jpe?g|gif|webp)$/i.test(name) ? `<img class="thumb" src="${url}" alt="${esc(name)}">` : `<a class="btn small" style="margin-top:6px" href="${url}" target="_blank" rel="noopener" download="${esc(name)}">Open ${esc(name)}</a>`;
+}
+function templates(){
+  const a = S.ad;
+  return [
+    `Hi, welcome to ZIMSEC Accounting with ${a.tutor}! Here is your FREE first lesson: [paste video link]. After you watch it, I will send the EcoCash details if you want to continue.`,
+    `To continue with the classes, please send ${a.fee} by EcoCash only to ${a.ecocash} (${a.tutor}). Reply with the EcoCash confirmation message and I will unlock all your lessons and add you to the group.`,
+    `Hi, your weekly test is marked. Score: [score]. Feedback: [feedback]. Keep practising and send me any questions.`
+  ];
+}
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 3800); }
+function copy(text){
+  const done = () => toast('Copied');
+  const fb = () => { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); done();}catch(e){toast('Press and hold to copy the text');} ta.remove(); };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb); else fb();
+}
+
+/* ---------- views ---------- */
+function player(v){
+  return v.url ? `<video controls preload="metadata" src="${v.url}"></video>`
+    : `<div class="demo"><b>Demo lesson</b><small>Attach a real video in the tutor chat to play it here</small></div>`;
+}
+function tutorChat(){
+  const list = S.msgs.filter(m => m.gid === S.group).sort((a,b) => a.sentAt - b.sentAt);
+  const items = list.map(m => m.type === 'text'
+    ? `<div class="msg me"><div>${esc(m.text)}</div><div class="time">${clockT(m.sentAt)}</div></div>`
+    : `<div class="msg me">${player(m)}<div class="ttl">${esc(m.title)}</div>
+        <span class="tag">${m.day === 0 ? 'Unlocks on joining' : 'Unlocks Day ' + m.day} at ${m.time}</span> ${firstVid(S.group) && firstVid(S.group).id === m.id ? '<span class="tag free">FREE first lesson</span>' : '<span class="tag">Paid (EcoCash only)</span>'}
+        <div class="time">${clockT(m.sentAt)}</div></div>`).join('');
+  const d = S.draft;
+  const opts = Array.from({length:15}, (_, i) => `<option value="${i}" ${d.day === i ? 'selected' : ''}>${i === 0 ? 'Day 0 (on joining)' : 'Day ' + i}</option>`).join('');
+  return `<div class="feed">${items || '<div class="sys">No messages yet. Attach a video to start the class.</div>'}</div>
+  <div class="composer">
+    ${d.file ? `<div class="attach"><span>${esc(d.file.name)}</span>
+      <label>Unlock <select data-bind="draft.day">${opts}</select></label>
+      <label>at <input type="time" data-bind="draft.time" value="${d.time}"></label>
+      <button class="btn small danger" data-act="clearfile">Remove</button></div>` : ''}
+    <div class="row">
+      <label class="btn" for="vf">Video</label><input id="vf" type="file" accept="video/*" hidden>
+      <input type="text" id="draftText" data-bind="draft.text" placeholder="${d.file ? 'Lesson title' : 'Message or attach a video'}" value="${esc(d.text)}" aria-label="Message">
+      <button class="btn primary" data-act="send">Send</button>
+    </div>
+  </div>`;
+}
+function studentChat(){
+  const mem = S.members.filter(m => m.gid === S.group);
+  if(!mem.length) return `<div class="scroll"><div class="card"><h3>No students yet</h3><p class="muted">Approve a join request in the Requests tab. Their lessons will then appear here on schedule.</p></div></div>`;
+  let sel = mem.find(m => m.id === S.studentSel[S.group]) || mem[0];
+  S.studentSel[S.group] = sel.id;
+  const t = now();
+  const fv = firstVid(S.group);
+  const vids = videosOf(S.group).map(v => ({v, at: unlockAt(v, sel), free: !!fv && fv.id === v.id}));
+  const open = vids.filter(x => x.at <= t && (x.free || sel.paid)).map(x => ({ts:x.at, html:`<div class="msg"><div class="who">Tutor</div>${player(x.v)}<div class="ttl">${esc(x.v.title)}</div>${x.free ? '<span class="tag free">FREE lesson</span>' : ''}<div class="time">Unlocked ${fmt(x.at)}</div></div>`}));
+  const gated = vids.filter(x => x.at <= t && !x.free && !sel.paid).map(x => ({ts:x.at, html:`<div class="msg"><div class="who">Tutor</div><div class="locked"><div class="ttl">${esc(x.v.title)}</div><div class="muted">Ready to watch once you pay. EcoCash only.</div><div style="margin-top:6px">Send ${esc(S.ad.fee)} by EcoCash to <b>${esc(S.ad.ecocash)}</b> (${esc(S.ad.tutor)}), then tell your tutor. They will unlock all your lessons.</div></div></div>`}));
+  const texts = S.msgs.filter(m => m.gid === S.group && m.type === 'text' && m.sentAt >= sel.approvedAt).map(m => ({ts:m.sentAt, html:`<div class="msg"><div class="who">Tutor</div>${esc(m.text)}<div class="time">${clockT(m.sentAt)}</div></div>`}));
+  const feed = open.concat(gated, texts).sort((a,b) => a.ts - b.ts).map(x => x.html).join('');
+  const locked = vids.filter(x => x.at > t).sort((a,b) => a.at - b.at).map(x =>
+    `<div class="msg"><div class="who">Tutor</div><div class="locked"><div class="ttl">${esc(x.v.title)}</div><div class="muted">Unlocks ${fmt(x.at)}${x.free ? ' (free lesson)' : ''}</div><div class="count" data-unlock="${x.at}">${cd(x.at - t)}</div></div></div>`).join('');
+  return `<div class="clock"><span>Viewing as (${sel.paid ? 'paid' : 'free lesson only'})</span><select data-bind="student" style="width:auto" aria-label="Student">${mem.map(m => `<option value="${m.id}" ${m.id === sel.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select><a class="btn small" target="_blank" rel="noopener" href="${waLink('Hi, I am ' + sel.name + ' from the ZIMSEC Accounting class.')}">WhatsApp tutor</a></div>
+  <div class="feed"><div class="sys">${esc(sel.name)} joined ${fmt(sel.approvedAt)}</div>${feed}
+  ${locked ? `<div class="sec-h">Coming up</div>${locked}` : ''}</div>`;
+}
+function chatView(){
+  const clock = `<div class="clock"><span>Class clock: <b id="clockTxt">${fmt(now())}</b></span>
+    <button class="btn small" data-act="skip">Test: skip 1 day</button></div>`;
+  return clock + (S.role === 'tutor' ? tutorChat() : studentChat());
+}
+function reqView(){
+  return `<div class="scroll">` + S.groups.map(g => {
+    const rq = S.reqs.filter(r => r.gid === g.id), mem = S.members.filter(m => m.gid === g.id), n = videosOf(g.id).length;
+    return `<div class="card"><h3>${g.name}</h3>
+      <div class="linkrow"><code>https://your-site.example/join/${g.id}-${g.id === 'a' ? 'alevel' : 'olevel'}</code>
+      <button class="btn small" data-act="copylink" data-v="${g.id}">Copy invite</button></div>
+      <div class="sec-h">Waiting for approval (${rq.length})</div>
+      ${rq.length ? rq.map(r => `<div class="person"><span>${esc(r.name)}</span><span class="acts">
+        <button class="btn small primary" data-act="approve" data-v="${r.id}">Approve</button>
+        <button class="btn small danger" data-act="decline" data-v="${r.id}">Decline</button></span></div>`).join('') : '<p class="muted">No pending requests.</p>'}
+      <div class="sec-h">In the group (${mem.length})</div>
+      ${mem.length ? mem.map(m => { const fv = firstVid(g.id); const un = videosOf(g.id).filter(v => unlockAt(v, m) <= now() && ((fv && fv.id === v.id) || m.paid)).length;
+        return `<div class="person"><span>${esc(m.name)}</span><span class="acts"><span class="muted">${un} of ${n} unlocked</span><button class="btn small ${m.paid ? '' : 'primary'}" data-act="markpaid" data-v="${m.id}">${m.paid ? 'Paid. Undo' : 'Mark paid (EcoCash)'}</button></span></div>`; }).join('') : '<p class="muted">Nobody yet.</p>'}
+    </div>`;
+  }).join('') + `<div class="card"><h3>WhatsApp quick replies</h3><p class="muted">Tap copy, then paste into your WhatsApp chat with the student.</p>
+    ${['Welcome and free lesson', 'EcoCash payment details', 'Test feedback'].map((n, i) => `<div class="person"><span>${n}</span><button class="btn small" data-act="copytpl" data-v="${i}">Copy</button></div>`).join('')}</div>` + `<button class="btn" data-act="simreq">Simulate a new join request</button></div>`;
+}
+
+/* ---------- weekly tests ---------- */
+function tutorTests(){
+  const td = S.td; if(!td.due) td.due = toLocalInput(now() + 7*DAY);
+  const mem = S.members.filter(m => m.gid === S.group);
+  const tests = S.tests.filter(t => t.gid === S.group).sort((a, b) => b.postedAt - a.postedAt);
+  const post = `<div class="card"><h3>Post a weekly test for ${esc(grp().name)}</h3>
+    <label class="f">Title<input type="text" data-bind="testdraft.title" value="${esc(td.title)}" placeholder="Week 2 test: Trial balance"></label>
+    <label class="f">Questions<textarea class="sm" data-bind="testdraft.q" placeholder="Type the questions here, or attach a photo or PDF">${esc(td.q)}</textarea></label>
+    <label class="f">Hand in by<input type="datetime-local" data-bind="testdraft.due" value="${td.due}"></label>
+    <div class="btnrow"><label class="btn small">Attach photo or PDF<input type="file" id="tf" accept="image/*,application/pdf" hidden></label>
+    ${td.file ? `<span class="muted" style="align-self:center">${esc(td.file.name)}</span>` : ''}</div>
+    <div class="btnrow"><button class="btn primary" data-act="posttest">Post test</button></div></div>`;
+  const list = tests.map(t => {
+    const subs = S.subs.filter(x => x.testId === t.id);
+    const missing = mem.filter(m => m.paid && !subs.find(x => x.memberId === m.id));
+    return `<div class="card"><h3>${esc(t.title)}</h3><div class="muted">Hand in by ${fmt(t.due)}</div>
+      ${t.questions ? `<div class="pre" style="margin-top:8px">${esc(t.questions)}</div>` : ''}${fileBit(t.fileName, t.fileUrl)}
+      <div class="sec-h">Answers (${subs.length})</div>
+      ${subs.length ? subs.map(x => { const m = S.members.find(y => y.id === x.memberId);
+        return `<div class="sub"><b>${esc(m ? m.name : 'Student')}</b> <span class="muted">${fmt(x.at)}</span> ${x.at > t.due ? '<span class="tag late">Late</span>' : ''} ${x.sent ? '<span class="tag free">Feedback sent</span>' : ''}
+          ${x.text ? `<div class="pre" style="margin-top:6px">${esc(x.text)}</div>` : ''}${fileBit(x.fileName, x.fileUrl)}
+          <div class="btnrow" style="align-items:center"><input type="text" inputmode="decimal" style="width:84px" data-bind="sub.score" data-id="${x.id}" value="${esc(x.score)}" placeholder="Score"><span>out of</span><input type="text" inputmode="decimal" style="width:84px" data-bind="sub.total" data-id="${x.id}" value="${esc(x.total)}" aria-label="Total marks"></div>
+          <label class="f" style="margin-top:8px">Feedback<textarea class="sm" data-bind="sub.fb" data-id="${x.id}" placeholder="What they did well and what to fix">${esc(x.feedback)}</textarea></label>
+          <button class="btn small primary" data-act="sendfb" data-v="${x.id}">${x.sent ? 'Update feedback' : 'Send feedback'}</button></div>`; }).join('') : '<p class="muted">No answers yet.</p>'}
+      ${missing.length ? `<div class="sec-h">Not handed in yet</div><div class="muted">${missing.map(m => esc(m.name)).join(', ')}</div>` : ''}</div>`;
+  }).join('');
+  return `<div class="scroll">${post}${list || '<p class="muted">No tests posted yet.</p>'}</div>`;
+}
+function studentTests(){
+  const mem = S.members.filter(m => m.gid === S.group);
+  if(!mem.length) return `<div class="scroll"><div class="card"><h3>No students yet</h3><p class="muted">Approve a join request first. Weekly tests appear here for paid students.</p></div></div>`;
+  const sel = selStudent(); S.studentSel[S.group] = sel.id;
+  const bar = `<div class="clock"><span>Viewing as (${sel.paid ? 'paid' : 'free lesson only'})</span><select data-bind="student" style="width:auto" aria-label="Student">${mem.map(m => `<option value="${m.id}" ${m.id === sel.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select><a class="btn small" target="_blank" rel="noopener" href="${waLink('Hi, I am ' + sel.name + ' from the ZIMSEC Accounting class.')}">WhatsApp tutor</a></div>`;
+  const tests = S.tests.filter(t => t.gid === S.group).sort((a, b) => b.postedAt - a.postedAt);
+  const list = tests.map(t => {
+    const sub = S.subs.find(x => x.testId === t.id && x.memberId === sel.id), late = now() > t.due;
+    let body;
+    if(sub) body = `<div class="sub"><div class="muted">You handed in ${fmt(sub.at)} ${sub.at > t.due ? '<span class="tag late">Late</span>' : ''}</div>
+      ${sub.sent ? `<div style="margin-top:6px"><b>Score: ${esc(sub.score)} / ${esc(sub.total)}</b></div><div class="pre">${esc(sub.feedback)}</div>` : '<div class="muted" style="margin-top:6px">Waiting for your tutor to mark it.</div>'}</div>`;
+    else if(sel.paid){ const d = S.sd[t.id] || {text:''};
+      body = `<div class="sub">${late ? '<span class="tag late">Past the deadline. It will be marked late</span>' : ''}
+        <label class="f" style="margin-top:6px">Your answers<textarea class="sm" data-bind="sd.text" data-id="${t.id}" placeholder="Type your answers, or attach a clear photo of your working">${esc(d.text)}</textarea></label>
+        <div class="btnrow"><label class="btn small">Attach photo or PDF<input type="file" class="sf" data-test="${t.id}" accept="image/*,application/pdf" hidden></label>${d.file ? `<span class="muted" style="align-self:center">${esc(d.file.name)}</span>` : ''}</div>
+        <div class="btnrow"><button class="btn primary" data-act="submitsub" data-v="${t.id}">Hand in</button></div></div>`; }
+    else body = `<div class="sub"><div class="locked"><b>Weekly tests are for paid students.</b><div style="margin-top:4px">Send ${esc(S.ad.fee)} by EcoCash to <b>${esc(S.ad.ecocash)}</b>, then tell your tutor.</div></div></div>`;
+    return `<div class="card"><h3>${esc(t.title)}</h3><div class="muted">Hand in by ${fmt(t.due)}</div>
+      ${t.questions ? `<div class="pre" style="margin-top:8px">${esc(t.questions)}</div>` : ''}${fileBit(t.fileName, t.fileUrl)}${body}</div>`;
+  }).join('');
+  return bar + `<div class="scroll">${list || '<p class="muted">No tests posted yet.</p>'}</div>`;
+}
+
+/* ---------- ads ---------- */
+function caption(kind, d){
+  const core = `Struggling with debits and credits? Learn ZIMSEC Accounting (O Level and A Level) with ${d.tutor}.`;
+  if(kind === 'wa') return `*ZIMSEC ACCOUNTING: O Level & A Level*\n\n${core}\n\n🎁 *Your first lesson is FREE*, so you can feel how I teach before you pay.\n\n✔ Video lessons you can watch anytime\n✔ Private WhatsApp study group\n✔ Past paper walkthroughs\n✔ Weekly test questions\n\nFee: ${d.fee}\nPayment: *EcoCash only* (${d.ecocash})\n${d.where}\nWhatsApp: ${d.phone}\n\nMessage me "JOIN" and I will send your invite and your free lesson.`;
+  if(kind === 'ig') return `ZIMSEC Accounting made simple. 📒\nO Level and A Level lessons with ${d.tutor}.\n\n🎁 First lesson FREE. Try it before you pay.\n\nVideo lessons you can rewatch, a private WhatsApp study group and past paper walkthroughs.\n\n${d.fee} | Pay by EcoCash only | ${d.where}\nWhatsApp ${d.phone}\n\n#ZIMSEC #Accounting #OLevel #ALevel #Zimbabwe #ZimsecAccounting #OnlineTutor #EcoCash #StudyZim`;
+  return `ZIMSEC Accounting classes: O Level and A Level 📒\n\nTaught by ${d.tutor}. Lessons are recorded, so you can watch them any time and revise before exams.\n\n🎁 The first lesson is FREE so you can see how the classes feel.\n\nWhat you get:\n• Video lessons released on a schedule\n• A private WhatsApp study group\n• Past paper walkthroughs\n• Weekly test questions\n\nFee: ${d.fee}\nPayment: EcoCash only (${d.ecocash})\n${d.where}\nWhatsApp: ${d.phone}\n\nComment "JOIN" or send a WhatsApp message to get your invite.`;
+}
+function drawAd(cv, kind, d){
+  const L = {
+    fb:{w:1200,h:628,left:104,textW:500,tutW:500,y1:165,y2:285,s1:118,ul:312,ySub:380,subS:44,yTut:432,tutS:30,yFee:478,feeS:32,bar:520,barH:70,k:.8,t:[650,80,1140,548]},
+    ig:{w:1080,h:1080,left:120,textW:880,tutW:470,bx:640,by:486,bw:370,bh:58,y1:225,y2:370,s1:148,ul:398,ySub:470,subS:58,yTut:518,tutS:34,yFee:0,feeS:0,bar:915,barH:110,k:1,t:[120,560,1010,880]},
+    wa:{w:1080,h:1920,left:120,textW:830,tutW:830,bx:120,by:745,bw:600,bh:80,y1:330,y2:520,s1:190,ul:552,ySub:650,subS:74,yTut:716,tutS:44,yFee:0,feeS:0,bar:1560,barH:170,k:1.4,t:[120,860,1010,1480]}
+  }[kind];
+  cv.width = L.w; cv.height = L.h; cv.className = kind === 'wa' ? 'wa' : '';
+  const x = cv.getContext('2d');
+  const G='#1B6B3A', Y='#F2B705', R='#C8281E', P='#F3F6EE', INK='#14201A';
+  const serif = 'Georgia, "Times New Roman", serif', sans = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  const fit = (txt, wt, maxW, size, fam) => { while(size > 14){ x.font = `${wt} ${size}px ${fam}`; if(x.measureText(txt).width <= maxW) break; size -= 2; } return size; };
+  x.fillStyle = G; x.fillRect(0, 0, L.w, L.h);
+  const gap = kind === 'fb' ? 40 : 54;
+  x.strokeStyle = 'rgba(255,255,255,.08)'; x.lineWidth = 2;
+  for(let y = gap; y < L.h; y += gap){ x.beginPath(); x.moveTo(0, y); x.lineTo(L.w, y); x.stroke(); }
+  const mx = L.left - 40;
+  x.strokeStyle = 'rgba(200,40,30,.8)'; x.lineWidth = 4; x.beginPath(); x.moveTo(mx, 0); x.lineTo(mx, L.h); x.stroke();
+  x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  // headline
+  x.fillStyle = P;
+  let s = fit('Accounting', 'bold', L.textW, L.s1, serif);
+  x.font = `bold ${fit('ZIMSEC', 'bold', L.textW, s, serif)}px ${serif}`; x.fillText('ZIMSEC', L.left, L.y1);
+  x.font = `bold ${s}px ${serif}`; x.fillText('Accounting', L.left, L.y2);
+  // double underline (accounting convention for a final total)
+  x.fillStyle = Y; x.fillRect(L.left, L.ul, L.textW, 5); x.fillRect(L.left, L.ul + 12, L.textW, 5);
+  x.fillStyle = P; x.font = `bold ${fit('O Level & A Level', 'bold', L.textW, L.subS, sans)}px ${sans}`; x.fillText('O Level & A Level', L.left, L.ySub);
+  x.globalAlpha = .85; x.font = `${fit('with ' + d.tutor, 'normal', L.tutW, L.tutS, sans)}px ${sans}`; x.fillText('with ' + d.tutor, L.left, L.yTut); x.globalAlpha = 1;
+  if(L.yFee){ const feeT = d.fee + ' | EcoCash only'; x.fillStyle = Y; x.font = `bold ${fit(feeT, 'bold', L.textW, L.feeS, sans)}px ${sans}`; x.fillText(feeT, L.left, L.yFee); }
+  if(L.bx){ x.fillStyle = R; x.fillRect(L.bx, L.by, L.bw, L.bh); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `bold ${fit('FIRST LESSON FREE', 'bold', L.bw - 30, 44 * L.k, sans)}px ${sans}`; x.fillText('FIRST LESSON FREE', L.bx + L.bw / 2, L.by + L.bh * .68); x.textAlign = 'left'; }
+  // T-account
+  const [a0, b0, a1, b1] = L.t, midX = (a0 + a1) / 2, hh = Math.min(80, (b1 - b0) * .2);
+  x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(a0, b0, a1 - a0, b1 - b0);
+  x.fillStyle = Y; x.fillRect(a0, b0 + hh, a1 - a0, 6); x.fillRect(midX - 3, b0, 6, b1 - b0);
+  const colW = (a1 - a0) / 2 - 36;
+  const left = ['Video lessons', 'Free 1st lesson', 'Past papers'], right = ['WhatsApp group', 'EcoCash only', 'Weekly tests'];
+  let fs = 46 * L.k; [...left, ...right].forEach(t => fs = Math.min(fs, fit(t, '600', colW, fs, sans)));
+  x.textAlign = 'center'; x.fillStyle = Y; x.font = `bold ${Math.min(fs * 1.15, hh * .6)}px ${serif}`;
+  x.fillText('Lessons', a0 + (a1 - a0) / 4, b0 + hh * .66); x.fillText('Support', a0 + 3 * (a1 - a0) / 4, b0 + hh * .66);
+  x.fillStyle = P; x.font = `600 ${fs}px ${sans}`;
+  const step = (b1 - b0 - hh) / 3;
+  left.forEach((t, i) => x.fillText(t, a0 + (a1 - a0) / 4, b0 + hh + step * (i + .6)));
+  right.forEach((t, i) => x.fillText(t, a0 + 3 * (a1 - a0) / 4, b0 + hh + step * (i + .6)));
+  // contact bar
+  const bx = L.left, bw = kind === 'fb' ? L.textW : L.w - L.left - 70;
+  x.fillStyle = Y; x.fillRect(bx, L.bar, bw, L.barH);
+  x.fillStyle = INK; x.textAlign = 'left';
+  if(kind === 'fb'){
+    const t = 'WhatsApp ' + d.phone; x.font = `bold ${fit(t, 'bold', bw - 40, 34, sans)}px ${sans}`; x.fillText(t, bx + 20, L.bar + L.barH / 2 + 12);
+  } else {
+    const t = 'WhatsApp ' + d.phone; x.font = `bold ${fit(t, 'bold', bw - 50, 44 * L.k, sans)}px ${sans}`; x.fillText(t, bx + 25, L.bar + L.barH * .48);
+    const t2 = d.fee + ' | EcoCash only | ' + d.where; x.font = `${fit(t2, 'normal', bw - 50, 27 * L.k, sans)}px ${sans}`; x.fillText(t2, bx + 25, L.bar + L.barH * .82);
+  }
+  // flag-colour band
+  const bw3 = L.w / 3; x.fillStyle = Y; x.fillRect(0, L.h - 12, bw3, 12); x.fillStyle = R; x.fillRect(bw3, L.h - 12, bw3, 12); x.fillStyle = '#111'; x.fillRect(2 * bw3, L.h - 12, bw3, 12);
+}
+function adView(){
+  const a = S.ad, kinds = [['fb','Facebook'],['ig','Instagram'],['wa','WhatsApp Status']];
+  return `<div class="scroll">
+    <div class="card"><h3>Your details</h3>
+      <div class="two">
+        <label class="f">Tutor name<input type="text" data-bind="ad.tutor" value="${esc(a.tutor)}"></label>
+        <label class="f">WhatsApp number<input type="text" data-bind="ad.phone" value="${esc(a.phone)}"></label>
+        <label class="f">Fee<input type="text" data-bind="ad.fee" value="${esc(a.fee)}"></label>
+        <label class="f">Where<input type="text" data-bind="ad.where" value="${esc(a.where)}"></label>
+        <label class="f">EcoCash number<input type="text" data-bind="ad.ecocash" value="${esc(a.ecocash)}"></label>
+      </div></div>
+    <div class="card"><h3>Your advert</h3>
+      <div class="seg" style="background:var(--field);border:1px solid var(--line);margin-bottom:12px;width:fit-content;max-width:100%;overflow-x:auto">
+        ${kinds.map(([k, n]) => `<button style="color:${S.adKind === k ? '#134d29' : 'var(--ink)'};${S.adKind === k ? 'background:var(--gold);font-weight:700' : ''}" data-act="adkind" data-v="${k}">${n}</button>`).join('')}
+      </div>
+      <canvas id="adcv" aria-label="Advert preview"></canvas>
+      <div class="btnrow">
+        <button class="btn primary" data-act="dl">Download image</button>
+        <button class="btn" data-act="copycap">Copy caption</button>
+        <a class="btn" id="waShare" target="_blank" rel="noopener" href="#">Share on WhatsApp</a>
+      </div>
+      <label class="f" style="margin-top:12px">Caption (edit before you post)<textarea id="cap"></textarea></label>
+      <p class="muted" id="adNote"></p>
+    </div></div>`;
+}
+function updateAd(keepCaption){
+  const cv = $('#adcv'); if(!cv) return;
+  drawAd(cv, S.adKind, S.ad);
+  const c = caption(S.adKind, S.ad);
+  if(!keepCaption) $('#cap').value = c;
+  $('#waShare').href = 'https://wa.me/?text=' + encodeURIComponent($('#cap').value);
+  $('#adNote').textContent = S.adKind === 'wa'
+    ? 'Download the image, post it to your WhatsApp Status, and paste the caption. Or tap "Share on WhatsApp" to send the caption to a chat or group.'
+    : S.adKind === 'ig'
+      ? 'Instagram does not let websites post for you. Download the image, then add it in the Instagram app and paste the caption.'
+      : 'Facebook does not let this page post for you. Download the image, create a post on your Page, and paste the caption. To pay for reach, use Meta Ads Manager.';
+}
+
+/* ---------- render ---------- */
+function render(){
+  if(S.role === 'student' && S.tab !== 'tests') S.tab = 'chat';
+  $('#roleSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.role));
+  $('#groups').style.display = S.tab === 'ads' ? 'none' : '';
+  $('#groups').innerHTML = S.groups.map(g => `<button class="chip ${g.id === S.group ? 'on' : ''}" data-act="group" data-v="${g.id}">${g.name}</button>`).join('');
+  const badge = k => { const n = k === 'req' ? S.reqs.length : (k === 'tests' && S.role === 'tutor') ? S.subs.filter(x => !x.sent).length : 0; return n ? `<span class="badge">${n}</span>` : ''; };
+  const tabs = S.role === 'tutor' ? [['chat','Chat'],['req','Requests'],['tests','Tests'],['ads','Make an ad']] : [['chat','Class chat'],['tests','Weekly tests']];
+  $('#tabs').innerHTML = tabs.map(([k, n]) => `<button class="${S.tab === k ? 'on' : ''}" data-act="tab" data-v="${k}">${n}${badge(k)}</button>`).join('');
+  $('#view').innerHTML = S.tab === 'chat' ? chatView() : S.tab === 'req' ? reqView() : S.tab === 'tests' ? (S.role === 'tutor' ? tutorTests() : studentTests()) : adView();
+  if(S.tab === 'ads') updateAd();
+  const f = $('.feed'); if(f && S.stick){ f.scrollTop = f.scrollHeight; }
+  S.stick = false;
+}
+
+/* ---------- actions ---------- */
+const A = {
+  role(t){ S.role = t.dataset.v; S.tab = 'chat'; S.stick = true; render(); },
+  tab(t){ S.tab = t.dataset.v; S.stick = true; render(); },
+  group(t){ S.group = t.dataset.v; S.stick = true; render(); },
+  skip(){ S.skew += DAY; render(); toast('Moved the class clock forward one day'); },
+  clearfile(){ S.draft.file = null; S.draft.url = null; render(); },
+  send(){
+    const d = S.draft, txt = d.text.trim();
+    if(d.file){
+      S.msgs.push({id:uid(), gid:S.group, type:'video', title: txt || d.file.name.replace(/\.[^.]+$/, ''), url:d.url, day:d.day, time:d.time || '18:00', sentAt:now()});
+      toast(S.members.some(m => m.gid === S.group) ? 'Video scheduled for everyone in this group' : 'Video saved. It will unlock for each student after you approve them');
+    } else if(txt){
+      S.msgs.push({id:uid(), gid:S.group, type:'text', text:txt, sentAt:now()});
+    } else { toast('Type a message or attach a video first'); return; }
+    S.draft.file = null; S.draft.url = null; S.draft.text = ''; S.stick = true; render();
+  },
+  approve(t){
+    const r = S.reqs.find(r => r.id === t.dataset.v); if(!r) return;
+    S.reqs = S.reqs.filter(x => x.id !== r.id);
+    const m = {id:uid(), gid:r.gid, name:r.name, approvedAt:now()};
+    S.members.push(m); if(!S.studentSel[r.gid]) S.studentSel[r.gid] = m.id;
+    const v = videosOf(r.gid);
+    if(v.length){  toast(`${r.name} approved. ${v.length} lesson${v.length > 1 ? 's' : ''} scheduled. First lesson is free, the rest unlock after EcoCash payment`); }
+    else toast(`${r.name} approved`);
+    render();
+  },
+  decline(t){ S.reqs = S.reqs.filter(r => r.id !== t.dataset.v); render(); },
+  markpaid(t){ const m = S.members.find(x => x.id === t.dataset.v); if(!m) return; m.paid = !m.paid; toast(m.paid ? `${m.name} marked as paid. All lessons now unlock on schedule` : `${m.name} is back to the free lesson only`); render(); },
+  simreq(){
+    const names = ['Tafara S.','Kudzai M.','Lynette C.','Blessing D.','Ruvimbo T.','Tinashe G.'];
+    S.reqs.push({id:uid(), gid:S.group, name:names[Math.floor(Math.random() * names.length)]});
+    toast('New join request added to ' + grp().name); render();
+  },
+  copylink(t){ copy(`https://your-site.example/join/${t.dataset.v}-${t.dataset.v === 'a' ? 'alevel' : 'olevel'}`); },
+  adkind(t){ S.adKind = t.dataset.v; render(); },
+  dl(){ const cv = $('#adcv'); const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = `zimsec-accounting-${S.adKind}.png`; document.body.appendChild(a); a.click(); a.remove(); },
+  posttest(){
+    const d = S.td;
+    if(!d.title.trim() || (!d.q.trim() && !d.file)){ toast('Add a title and the questions, or attach a file'); return; }
+    S.tests.push({id:uid(), gid:S.group, title:d.title.trim(), questions:d.q.trim(), fileName:d.file ? d.file.name : '', fileUrl:d.url, due:new Date(d.due).getTime() || now() + 7*DAY, postedAt:now()});
+    S.td = {title:'', q:'', due:'', file:null, url:null}; toast('Test posted. Paid students can now hand in answers'); render();
+  },
+  submitsub(t){
+    const id = t.dataset.v, sel = selStudent(), d = S.sd[id] || {text:''};
+    if(!d.text.trim() && !d.file){ toast('Write your answers or attach a photo first'); return; }
+    S.subs.push({id:uid(), testId:id, memberId:sel.id, text:d.text.trim(), fileName:d.file ? d.file.name : '', fileUrl:d.url || null, at:now(), score:'', total:20, feedback:'', sent:false});
+    delete S.sd[id]; toast('Your answers were sent to your tutor'); render();
+  },
+  sendfb(t){
+    const x = S.subs.find(y => y.id === t.dataset.v); if(!x) return;
+    if(String(x.score).trim() === ''){ toast('Enter a score first'); return; }
+    x.sent = true; toast('Feedback sent to the student'); render();
+  },
+  copytpl(t){ copy(templates()[+t.dataset.v]); },
+  copycap(){ copy($('#cap').value); }
+};
+document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if(t && A[t.dataset.act]) A[t.dataset.act](t); });
+document.addEventListener('input', e => {
+  const b = e.target.dataset && e.target.dataset.bind; if(!b) return;
+  const v = e.target.value;
+  if(b === 'draft.text') S.draft.text = v;
+  else if(b === 'draft.day') S.draft.day = +v;
+  else if(b === 'draft.time') S.draft.time = v;
+  else if(b === 'testdraft.title') S.td.title = v;
+  else if(b === 'testdraft.q') S.td.q = v;
+  else if(b === 'testdraft.due') S.td.due = v;
+  else if(b === 'sub.score' || b === 'sub.total' || b === 'sub.fb'){ const x = S.subs.find(y => y.id === e.target.dataset.id); if(x){ if(b === 'sub.score') x.score = v; else if(b === 'sub.total') x.total = v; else x.feedback = v; } }
+  else if(b === 'sd.text'){ const id = e.target.dataset.id; S.sd[id] = S.sd[id] || {text:''}; S.sd[id].text = v; }
+  else if(b.startsWith('ad.')){ S.ad[b.slice(3)] = v || ' '; updateAd(); }
+});
+document.addEventListener('change', e => {
+  if(e.target.dataset.bind === 'student'){ S.studentSel[S.group] = e.target.value; S.stick = true; render(); }
+  if(e.target.id === 'vf' && e.target.files[0]){
+    const f = e.target.files[0];
+    S.draft.file = f; S.draft.url = URL.createObjectURL(f);
+    if(!S.draft.text.trim()) S.draft.text = f.name.replace(/\.[^.]+$/, '');
+    render();
+  }
+  if(e.target.id === 'cap') updateAd(true);
+  if(e.target.id === 'tf' && e.target.files[0]){ const f = e.target.files[0]; S.td.file = f; S.td.url = URL.createObjectURL(f); render(); }
+  if(e.target.classList && e.target.classList.contains('sf') && e.target.files[0]){ const f = e.target.files[0], id = e.target.dataset.test; S.sd[id] = S.sd[id] || {text:''}; S.sd[id].file = f; S.sd[id].url = URL.createObjectURL(f); render(); }
+});
+document.addEventListener('keyup', e => { if(e.target.id === 'cap') updateAd(true); });
+document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.id === 'draftText'){ e.preventDefault(); A.send(); } });
+
+/* unlock timer: updates countdowns each second, redraws only when a lesson unlocks */
+setInterval(() => {
+  const ck = $('#clockTxt'); if(ck) ck.textContent = fmt(now());
+  let unlocked = false;
+  document.querySelectorAll('[data-unlock]').forEach(el => {
+    const left = +el.dataset.unlock - now();
+    if(left <= 0) unlocked = true; else el.textContent = cd(left);
+  });
+  if(unlocked){ S.stick = true; render(); toast('A new lesson just unlocked'); }
+}, 1000);
+
+render();
+</script>
+</body>
+</html>
